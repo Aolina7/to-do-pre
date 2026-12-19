@@ -12,24 +12,74 @@ const formElement = document.querySelector(".to-do__form");
 const inputElement = document.querySelector(".to-do__input");
 
 function loadTasks() {
-
+	if (localStorage.getItem("tasks") !== null) {
+		return JSON.parse(localStorage.getItem("tasks"));
+	} else {
+		return items;
+	}
 }
 
 function createItem(item) {
 	const template = document.getElementById("to-do__item-template");
 	const clone = template.content.querySelector(".to-do__item").cloneNode(true);
-  const textElement = clone.querySelector(".to-do__item-text");
-  const deleteButton = clone.querySelector(".to-do__item-button_type_delete");
-  const duplicateButton = clone.querySelector(".to-do__item-button_type_duplicate");
-  const editButton = clone.querySelector(".to-do__item-button_type_edit");
+	const textElement = clone.querySelector(".to-do__item-text");
+	const deleteButton = clone.querySelector(".to-do__item-button_type_delete");
+	const duplicateButton = clone.querySelector(".to-do__item-button_type_duplicate");
+	const editButton = clone.querySelector(".to-do__item-button_type_edit");
 
+	deleteButton.addEventListener("click", () => {
+		clone.remove();
+		items = getTasksFromDOM();
+		saveTasks(items);
+		return;
+	});
+
+	duplicateButton.addEventListener("click", () => {
+		const itemName = textElement.textContent;
+		const newItem = createItem(itemName);
+		listElement.prepend(newItem);
+		const items = getTasksFromDOM();
+		saveTasks(items);
+		return;
+	});
+
+	editButton.addEventListener("click", () => {
+		textElement.setAttribute('contenteditable', 'true');
+		textElement.focus();
+		return;
+	});
+
+	textElement.addEventListener("blur", () => {
+		textElement.setAttribute('contenteditable', 'false');
+		const items = getTasksFromDOM();
+		saveTasks(items);
+	})
+
+	textElement.textContent = item;
+	return clone;
 }
 
 function getTasksFromDOM() {
+	const itemsNamesElements = document.querySelectorAll(".to-do__item-text");
+	let tasks = [];
 
+	itemsNamesElements.forEach((task) => {
+		tasks.push(task.textContent)
+	});
+	return tasks;
 }
 
 function saveTasks(tasks) {
-
+	localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
+formElement.addEventListener("submit", (event) => {
+	event.preventDefault();
+	const item = inputElement.value;
+	listElement.prepend(createItem(item));
+	const tasks = getTasksFromDOM();
+	saveTasks(tasks);
+	inputElement.value = "";
+});
+
+loadTasks().forEach(item => listElement.append(createItem(item)));
